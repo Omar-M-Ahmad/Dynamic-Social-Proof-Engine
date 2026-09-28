@@ -15,7 +15,6 @@ const SECTION_LINKS = [
 
 export function MarketingNavbar() {
   const t = useTranslations("landing.nav");
-  const tCommon = useTranslations("common");
   const tSidebar = useTranslations("sidebar");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,10 +49,17 @@ export function MarketingNavbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
           <Link
-            href="/dashboard"
+            href="/login"
+            className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
+          >
+            {t("login")}
+          </Link>
+          {/* Scrolls to the plan cards — each card's button starts a real checkout. */}
+          <Link
+            href={{ pathname: "/", hash: "pricing" }}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600/90"
           >
-            {tCommon("openDashboard")}
+            {t("subscribe")}
           </Link>
         </div>
 
@@ -91,10 +97,18 @@ export function MarketingNavbar() {
           <div className="mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3">
             <LanguageSwitcher className="self-start" />
             <Link
-              href="/dashboard"
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg border border-gray-200 px-4 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              {t("login")}
+            </Link>
+            <Link
+              href={{ pathname: "/", hash: "pricing" }}
+              onClick={() => setMobileOpen(false)}
               className="rounded-lg bg-brand-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-brand-600/90"
             >
-              {tCommon("openDashboard")}
+              {t("subscribe")}
             </Link>
           </div>
         </div>

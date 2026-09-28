@@ -2,8 +2,12 @@
 
 @theme {
   --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-300: #a5b4fc;
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
   --font-sans: -apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
   --font-arabic: "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif;
 }

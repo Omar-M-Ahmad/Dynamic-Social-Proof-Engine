@@ -2,6 +2,8 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
+type PlanSlug = "starter" | "growth";
+
 interface Plan {
   name: string;
   price: string;
@@ -25,8 +27,8 @@ export function Pricing() {
         </div>
 
         <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
-          <PlanCard plan={starter} perMonth={perMonth} highlighted={false} />
-          <PlanCard plan={growth} perMonth={perMonth} highlighted popularLabel={t("mostPopular")} />
+          <PlanCard slug="starter" plan={starter} perMonth={perMonth} highlighted={false} />
+          <PlanCard slug="growth" plan={growth} perMonth={perMonth} highlighted popularLabel={t("mostPopular")} />
         </div>
 
         <p className="mt-8 text-center text-sm text-gray-500">
@@ -40,12 +42,19 @@ export function Pricing() {
   );
 }
 
+/**
+ * A single pricing tier. The CTA points at /checkout?plan=<slug>, which is a
+ * server-side gateway: it sends signed-out visitors through registration and
+ * signed-in ones straight to the Paddle overlay.
+ */
 function PlanCard({
+  slug,
   plan,
   perMonth,
   highlighted,
   popularLabel,
 }: {
+  slug: PlanSlug;
   plan: Plan;
   perMonth: string;
   highlighted: boolean;
@@ -74,7 +83,7 @@ function PlanCard({
       </p>
 
       <Link
-        href="/dashboard"
+        href={{ pathname: "/checkout", query: { plan: slug } }}
         className={`mt-6 block rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
           highlighted
             ? "bg-brand-600 text-white hover:bg-brand-600/90"
