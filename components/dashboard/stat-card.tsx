@@ -1,15 +1,26 @@
 import { Eye, MousePointerClick, TrendingUp, Boxes, ArrowUp, ArrowDown } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import type { DashboardStat } from "@/lib/mock-dashboard-data";
 
-const ICONS = {
+export type StatKey = "impressions" | "clicks" | "conversionRate" | "activeWidgets";
+export type StatIcon = "eye" | "click" | "trend" | "widget";
+
+export interface StatCardData {
+  key: StatKey;
+  value: number;
+  /** Value is a plain count (formatted with thousands separators) or a percentage. */
+  valueType: "count" | "percent";
+  deltaPercent: number;
+  icon: StatIcon;
+}
+
+const ICONS: Record<StatIcon, typeof Eye> = {
   eye: Eye,
   click: MousePointerClick,
   trend: TrendingUp,
   widget: Boxes,
-} as const;
+};
 
-export function StatCard({ stat }: { stat: DashboardStat }) {
+export function StatCard({ stat }: { stat: StatCardData }) {
   const t = useTranslations("dashboard.stats");
   const format = useFormatter();
   const Icon = ICONS[stat.icon];

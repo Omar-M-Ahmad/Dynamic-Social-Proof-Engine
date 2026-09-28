@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 
-interface LegalSection {
+export interface LegalSection {
   heading: string;
   body: string;
 }

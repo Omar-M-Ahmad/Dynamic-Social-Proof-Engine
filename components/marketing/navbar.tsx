@@ -7,10 +7,10 @@ import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 const SECTION_LINKS = [
-  { href: "#how-it-works", key: "howItWorks" },
-  { href: "#features", key: "features" },
-  { href: "#pricing", key: "pricing" },
-  { href: "#faq", key: "faq" },
+  { hash: "how-it-works", key: "howItWorks" },
+  { hash: "features", key: "features" },
+  { hash: "pricing", key: "pricing" },
+  { hash: "faq", key: "faq" },
 ] as const;
 
 export function MarketingNavbar() {
@@ -31,14 +31,20 @@ export function MarketingNavbar() {
 
         <nav className="hidden items-center gap-7 lg:flex">
           {SECTION_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
+            <Link
+              key={link.hash}
+              href={{ pathname: "/", hash: link.hash }}
               className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
             >
               {t(link.key)}
-            </a>
+            </Link>
           ))}
+          <Link
+            href="/guide"
+            className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
+          >
+            {t("guide")}
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -65,15 +71,22 @@ export function MarketingNavbar() {
         <div className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 lg:hidden">
           <nav className="flex flex-col gap-1">
             {SECTION_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
+              <Link
+                key={link.hash}
+                href={{ pathname: "/", hash: link.hash }}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
               >
                 {t(link.key)}
-              </a>
+              </Link>
             ))}
+            <Link
+              href="/guide"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+            >
+              {t("guide")}
+            </Link>
           </nav>
           <div className="mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3">
             <LanguageSwitcher className="self-start" />

@@ -31,7 +31,7 @@ export function Pricing() {
 
         <p className="mt-8 text-center text-sm text-gray-500">
           {t("enterpriseNote")}{" "}
-          <a href="#faq" className="font-medium text-brand-600 hover:text-brand-600/80">
+          <a href="mailto:support@socialproofai.com" className="font-medium text-brand-600 hover:text-brand-600/80">
             {t("enterpriseContactLink")}
           </a>
         </p>

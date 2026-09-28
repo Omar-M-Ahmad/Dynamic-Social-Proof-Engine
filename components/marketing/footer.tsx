@@ -3,10 +3,10 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 const SECTION_LINKS = [
-  { href: "#how-it-works", key: "howItWorks" },
-  { href: "#features", key: "features" },
-  { href: "#pricing", key: "pricing" },
-  { href: "#faq", key: "faq" },
+  { hash: "how-it-works", key: "howItWorks" },
+  { hash: "features", key: "features" },
+  { hash: "pricing", key: "pricing" },
+  { hash: "faq", key: "faq" },
 ] as const;
 
 export function MarketingFooter() {
@@ -35,10 +35,10 @@ export function MarketingFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5">
               {SECTION_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="text-sm text-gray-600 hover:text-gray-900">
+                <li key={link.hash}>
+                  <Link href={{ pathname: "/", hash: link.hash }} className="text-sm text-gray-600 hover:text-gray-900">
                     {tNav(link.key)}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -49,6 +49,16 @@ export function MarketingFooter() {
               {t("legalHeading")}
             </h3>
             <ul className="mt-4 space-y-2.5">
+              <li>
+                <Link href="/guide" className="text-sm text-gray-600 hover:text-gray-900">
+                  {t("guide")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/usage-policy" className="text-sm text-gray-600 hover:text-gray-900">
+                  {t("usagePolicy")}
+                </Link>
+              </li>
               <li>
                 <Link href="/privacy" className="text-sm text-gray-600 hover:text-gray-900">
                   {t("privacy")}

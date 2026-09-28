@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useDemoStore } from "@/lib/demo/store";
 
 const NAV_ITEMS = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
@@ -29,10 +30,19 @@ interface DashboardSidebarProps {
   onClose: () => void;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join("");
+}
+
 export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
   const t = useTranslations("nav");
   const tSidebar = useTranslations("sidebar");
   const pathname = usePathname();
+  const { state } = useDemoStore();
 
   return (
     <>
@@ -96,11 +106,13 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
 
         <div className="mx-3 mb-4 mt-4 flex shrink-0 items-center gap-3 rounded-lg border border-gray-100 px-3 py-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-900 text-xs font-semibold text-white">
-            OM
+            {getInitials(state.account.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-gray-900">Omar Ahmad</p>
-            <p className="truncate text-xs text-gray-400">{tSidebar("userEmail")}</p>
+            <p className="truncate text-sm font-medium text-gray-900">{state.account.name}</p>
+            <p className="truncate text-xs text-gray-400" dir="ltr">
+              {state.account.email}
+            </p>
           </div>
           <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
         </div>

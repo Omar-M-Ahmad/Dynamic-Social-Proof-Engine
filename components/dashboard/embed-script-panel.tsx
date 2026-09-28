@@ -3,6 +3,8 @@
 import { Check, CheckCircle2, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Link } from '@/i18n/navigation';
+import { useDemoStore } from '@/lib/demo/store';
 
 const WIDGET_ID = 'sp_8f3a7c9e2d';
 const EMBED_SNIPPET = `<script
@@ -13,6 +15,8 @@ const EMBED_SNIPPET = `<script
 
 export function EmbedScriptPanel() {
   const t = useTranslations('dashboard.embedScript');
+  const { state } = useDemoStore();
+  const firstDomain = state.domains[0];
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
 
@@ -97,15 +101,20 @@ export function EmbedScriptPanel() {
           {t('allowedDomains')}
         </p>
         <div className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2">
-          <span dir="ltr" className="text-start text-sm text-gray-700">
-            example.com
-          </span>
-          <a
-            href="#"
-            className="text-xs font-medium text-brand-600 hover:text-brand-600/80"
+          {firstDomain ? (
+            <span dir="ltr" className="text-start text-sm text-gray-700">
+              {firstDomain.domain}
+              {state.domains.length > 1 ? ` +${state.domains.length - 1}` : ''}
+            </span>
+          ) : (
+            <span className="text-start text-sm text-gray-400">{t('noDomainsShort')}</span>
+          )}
+          <Link
+            href="/dashboard/widget-settings"
+            className="shrink-0 text-xs font-medium text-brand-600 hover:text-brand-600/80"
           >
             {t('manage')}
-          </a>
+          </Link>
         </div>
       </div>
     </div>

@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { useLocale, useTranslations } from 'next-intl';
-// import { Globe2 } from "lucide-react";
 
 /**
  * A polished segmented-control style language toggle.
@@ -26,7 +25,6 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
     <div
       className={`inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm ${className}`}
     >
-      {/* <Globe2 className="ms-2 h-4 w-4 shrink-0 text-gray-400" aria-hidden /> */}
       {routing.locales.map((code) => (
         <button
           key={code}

@@ -3,7 +3,10 @@
     "openDashboard": "Open Dashboard",
     "language": "Language",
     "english": "English",
-    "arabic": "العربية"
+    "arabic": "العربية",
+    "remove": "Remove",
+    "save": "Save",
+    "saved": "Saved"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -15,8 +18,7 @@
   },
   "sidebar": {
     "brand": "SocialProof AI",
-    "tagline": "Dynamic Trust. Higher Conversions.",
-    "userEmail": "omar@example.com"
+    "tagline": "Dynamic Trust. Higher Conversions."
   },
   "landing": {
     "nav": {
@@ -24,13 +26,14 @@
       "features": "Features",
       "pricing": "Pricing",
       "faq": "FAQ",
-      "login": "Log in"
+      "login": "Log in",
+      "guide": "User Guide"
     },
     "hero": {
       "badge": "Trusted by 10,000+ growing businesses",
       "title": "Stop showing the wrong testimonials to the right visitors",
-      "subtitle": "SocialProof AI automatically matches each visitor with the testimonial most relevant to them \u2014 by industry, use case, or ad campaign \u2014 so every landing page feels tailor-made. No developers required.",
-      "ctaPrimary": "Start Free Trial",
+      "subtitle": "SocialProof AI automatically matches each visitor with the testimonial most relevant to them — by industry, use case, or ad campaign — so every landing page feels tailor-made. No developers required.",
+      "ctaPrimary": "Explore the Live Dashboard",
       "ctaSecondary": "See How It Works",
       "stats": {
         "customersValue": "10,000+",
@@ -53,7 +56,7 @@
       "solutionPoints": [
         "AI tags every review by industry, sentiment and use case automatically",
         "The widget reads the visitor's URL, UTM tags or page path in real time",
-        "Only the most relevant testimonials are shown \u2014 instantly"
+        "Only the most relevant testimonials are shown — instantly"
       ]
     },
     "howItWorks": {
@@ -66,7 +69,7 @@
         },
         {
           "title": "AI Tags Automatically",
-          "description": "Each review is tagged by industry, sentiment and service type the moment it's added \u2014 no manual sorting."
+          "description": "Each review is tagged by industry, sentiment and service type the moment it's added — no manual sorting."
         },
         {
           "title": "Widget Matches Context",
@@ -80,11 +83,11 @@
     },
     "features": {
       "title": "Everything you need to build trust",
-      "subtitle": "From smart tagging to real-time analytics \u2014 every detail is covered.",
+      "subtitle": "From smart tagging to real-time analytics — every detail is covered.",
       "items": [
         {
           "title": "AI-Powered Tagging",
-          "description": "A language model classifies every testimonial by industry, sentiment and service type the moment it's added \u2014 zero manual work."
+          "description": "A language model classifies every testimonial by industry, sentiment and service type the moment it's added — zero manual work."
         },
         {
           "title": "Contextual Matching",
@@ -92,11 +95,11 @@
         },
         {
           "title": "Lightweight & Fast",
-          "description": "Under 10KB, loads asynchronously, and never blocks your page \u2014 visitors won't notice a millisecond of delay."
+          "description": "Under 10KB, loads asynchronously, and never blocks your page — visitors won't notice a millisecond of delay."
         },
         {
           "title": "Multiple Widget Styles",
-          "description": "Popup, slide-in, or toast \u2014 pick the format that fits your site, no design work needed."
+          "description": "Popup, slide-in, or toast — pick the format that fits your site, no design work needed."
         },
         {
           "title": "Domain-Level Security",
@@ -118,7 +121,7 @@
           "name": "Starter",
           "price": "$29",
           "description": "For small teams testing the waters.",
-          "cta": "Get Started",
+          "cta": "Explore the Dashboard",
           "features": [
             "Up to 10,000 impressions/mo",
             "Up to 50 reviews",
@@ -131,7 +134,7 @@
           "name": "Growth",
           "price": "$79",
           "description": "For growing teams that need more reach.",
-          "cta": "Start Free Trial",
+          "cta": "Explore the Dashboard",
           "features": [
             "Up to 50,000 impressions/mo",
             "Unlimited reviews",
@@ -151,11 +154,11 @@
       "items": [
         {
           "question": "Will this slow down my website?",
-          "answer": "No. The widget is under 10KB, loads asynchronously, and never blocks page rendering \u2014 most sites see no measurable impact on load time."
+          "answer": "No. The widget is under 10KB, loads asynchronously, and never blocks page rendering — most sites see no measurable impact on load time."
         },
         {
           "question": "Do I need a developer to install it?",
-          "answer": "No. Copy one script tag into your site's <head> section \u2014 that's the entire integration."
+          "answer": "No. Copy one script tag into your site's <head> section — that's the entire integration."
         },
         {
           "question": "How does the AI tagging work?",
@@ -177,8 +180,8 @@
     },
     "finalCta": {
       "title": "Ready to show every visitor the right proof?",
-      "subtitle": "Start your free trial today \u2014 no credit card required.",
-      "cta": "Start Free Trial"
+      "subtitle": "Explore the full dashboard with sample data — no signup required.",
+      "cta": "Explore the Dashboard"
     },
     "footer": {
       "tagline": "Dynamic Trust. Higher Conversions.",
@@ -190,8 +193,10 @@
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
       "refund": "Refund Policy",
-      "copyright": "\u00a9 {year} SocialProof AI. All rights reserved.",
-      "paddleNotice": "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders."
+      "copyright": "© {year} SocialProof AI. All rights reserved.",
+      "paddleNotice": "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders.",
+      "guide": "User Guide",
+      "usagePolicy": "Usage Policy"
     }
   },
   "legalPages": {
@@ -207,11 +212,11 @@
         },
         {
           "heading": "What we never collect",
-          "body": "The widget never collects personally identifiable information from your visitors \u2014 no names, phone numbers, email addresses, or payment details are read, stored, or transmitted."
+          "body": "The widget never collects personally identifiable information from your visitors — no names, phone numbers, email addresses, or payment details are read, stored, or transmitted."
         },
         {
           "heading": "AI processing",
-          "body": "Review text is sent once to a third-party AI provider for classification (industry, sentiment). No visitor data is ever sent to the AI provider \u2014 only the review content you choose to add."
+          "body": "Review text is sent once to a third-party AI provider for classification (industry, sentiment). No visitor data is ever sent to the AI provider — only the review content you choose to add."
         },
         {
           "heading": "Data you provide us",
@@ -250,7 +255,101 @@
           "body": "If you experience an unresolved technical issue, you may request a full refund within 14 days of your first purchase by contacting our support team."
         }
       ]
+    },
+    "usagePolicy": {
+      "title": "Usage Policy",
+      "intro": "In plain language: what you can expect from us, and what we expect from you.",
+      "sections": [
+        {
+          "heading": "Your rights as a customer",
+          "body": "Full access to your own data whenever you want it, the ability to export your reviews, cancellation with a single click and no long-term commitment, and support by email."
+        },
+        {
+          "heading": "Your responsibilities as a customer",
+          "body": "Don't upload reviews you know to be fake or impersonated, stay within your plan's monthly impression allowance, and don't use the service for anything illegal or that infringes someone else's rights."
+        },
+        {
+          "heading": "Our responsibilities to you",
+          "body": "We protect your visitors' privacy (no personally identifiable data is ever collected by the widget), we aim for the highest practical uptime, and we're fully transparent about pricing — no hidden fees."
+        },
+        {
+          "heading": "Our rights as a platform",
+          "body": "We may suspend any account that violates these terms, and we may update pricing or features in the future with at least 30 days' notice to existing customers."
+        },
+        {
+          "heading": "About demo mode",
+          "body": "Anything you see in the dashboard without an active subscription (reviews, domains, display rules) is local demo data, stored only in your own browser. It is never sent to our servers, and you can reset it at any time with the “Reset demo data” button."
+        }
+      ]
     }
+  },
+  "guidePage": {
+    "title": "User Guide",
+    "subtitle": "Everything you need to get real value from SocialProof AI, from your first review to your first embedded widget.",
+    "quickStartTitle": "Quick Start",
+    "quickStartSteps": [
+      {
+        "title": "Add your first review",
+        "description": "Go to Reviews → Add Review. Fill in the customer's name and role/company — the more specific, the better the AI can tag it."
+      },
+      {
+        "title": "Watch it get tagged",
+        "description": "Within a couple of seconds, the review moves from “Pending” to “Published” with an industry tag and sentiment attached automatically."
+      },
+      {
+        "title": "Register your domain",
+        "description": "In Widget Settings, add every domain the widget will run on. Requests from any other domain are rejected automatically."
+      },
+      {
+        "title": "Set up display rules (optional)",
+        "description": "Map a UTM parameter or URL path to specific review tags, so visitors from a given campaign see the most relevant testimonials."
+      },
+      {
+        "title": "Copy the embed code",
+        "description": "From the main Dashboard, copy the one-line script and paste it into your site's <head> section. That's the entire integration."
+      }
+    ],
+    "pagesOverviewTitle": "What each page does",
+    "pagesOverviewItems": [
+      {
+        "title": "Dashboard",
+        "description": "A live overview: performance stats, your most recent reviews, widget appearance, and your embed code, all in one place."
+      },
+      {
+        "title": "Reviews",
+        "description": "Add, filter, and remove every testimonial that feeds your widget. Each one shows its AI-assigned industry tag once tagging finishes."
+      },
+      {
+        "title": "Widget Settings",
+        "description": "Manage the domains allowed to load your widget and the display rules that match visitor context to review tags."
+      },
+      {
+        "title": "Analytics",
+        "description": "See impressions over time, performance by industry, and your top-rated reviews."
+      },
+      {
+        "title": "Billing",
+        "description": "View your current plan, switch plans, and review your invoice history."
+      },
+      {
+        "title": "Settings",
+        "description": "Update your account details and choose the dashboard language."
+      }
+    ],
+    "tipsTitle": "Tips for better results",
+    "tipsItems": [
+      "Include an industry-revealing word in the role/company field (e.g. “clinic”, “real estate”) so tagging is more accurate.",
+      "Add at least one review per industry you advertise to, so every campaign has a relevant match.",
+      "Keep your allowed domains list up to date — an unregistered domain will never render the widget, by design.",
+      "Revisit Analytics after a campaign to see which reviews actually moved the needle."
+    ],
+    "ctaTitle": "Ready to try it yourself?",
+    "ctaButton": "Open the Dashboard"
+  },
+  "demoBanner": {
+    "message": "You're viewing sample data — nothing here is connected to a real website yet.",
+    "reset": "Reset demo data",
+    "pricingLink": "See pricing"
   },
   "dashboard": {
     "header": {
@@ -258,10 +357,22 @@
       "subtitle": "Manage your reviews, customize your widget and track performance."
     },
     "stats": {
-      "impressions": { "label": "Total Impressions", "helper": "vs previous 30 days" },
-      "clicks": { "label": "Total Clicks", "helper": "vs previous 30 days" },
-      "conversionRate": { "label": "Conversion Rate", "helper": "vs previous 30 days" },
-      "activeWidgets": { "label": "Active Widgets", "helper": "across your domains" }
+      "impressions": {
+        "label": "Total Impressions",
+        "helper": "vs previous 30 days"
+      },
+      "clicks": {
+        "label": "Total Clicks",
+        "helper": "vs previous 30 days"
+      },
+      "conversionRate": {
+        "label": "Conversion Rate",
+        "helper": "vs previous 30 days"
+      },
+      "activeWidgets": {
+        "label": "Active Widgets",
+        "helper": "across your domains"
+      }
     },
     "reviews": {
       "title": "Recent Reviews",
@@ -274,6 +385,9 @@
         "status": "Status"
       },
       "sentimentPositive": "Positive",
+      "sentimentNeutral": "Neutral",
+      "sentimentNegative": "Negative",
+      "sentimentPending": "Analyzing…",
       "statusPublished": "Published",
       "categories": {
         "healthcare": "Healthcare",
@@ -285,25 +399,36 @@
     "widgetCustomization": {
       "title": "Widget Customization",
       "subtitle": "Design how your social proof widget looks on your website.",
-      "tabs": { "style": "Style", "position": "Position", "content": "Content", "advanced": "Advanced" },
+      "tabs": {
+        "style": "Style",
+        "position": "Position",
+        "content": "Content",
+        "advanced": "Advanced"
+      },
       "colorScheme": "Color Scheme",
       "widgetType": "Widget Type",
-      "types": { "popup": "Popup", "slideIn": "Slide-in", "toast": "Toast" },
+      "types": {
+        "popup": "Popup",
+        "slideIn": "Slide-in",
+        "toast": "Toast"
+      },
       "preview": "Preview",
       "previewCustomer": "Sarah Johnson",
       "previewIndustry": "from Healthcare",
-      "previewQuote": "\u201cExcellent service! The platform is easy to us...\u201d",
-      "comingSoon": "{tab} settings coming soon."
+      "previewQuote": "“Excellent service! The platform is easy to us...”",
+      "comingSoon": "{tab} settings coming soon.",
+      "showPreview": "Show preview"
     },
     "embedScript": {
       "title": "Embed Script",
-      "subtitle": "Add this code to your website's '<head>' section.",
+      "subtitle": "Add this code to your website's <head> section.",
       "copy": "Copy",
       "copied": "Copied",
       "readyTitle": "Your widget is ready!",
       "readyDescription": "The script is lightweight (under 10KB) and won't affect your site's performance.",
       "widgetId": "Your Widget ID",
       "allowedDomains": "Allowed Domains",
+      "noDomainsShort": "No domains yet",
       "manage": "Manage"
     }
   },
@@ -311,7 +436,11 @@
     "title": "Reviews",
     "subtitle": "Upload, tag, and manage every testimonial that feeds your widget.",
     "addReview": "Add Review",
-    "filters": { "all": "All", "pending": "Pending tagging", "published": "Published" },
+    "filters": {
+      "all": "All",
+      "pending": "Pending tagging",
+      "published": "Published"
+    },
     "table": {
       "customer": "Customer",
       "content": "Review",
@@ -320,7 +449,32 @@
       "source": "Source",
       "status": "Status"
     },
-    "empty": "No reviews yet. Add your first one to start building trust."
+    "sourceLabels": {
+      "google": "Google",
+      "trustpilot": "Trustpilot",
+      "manual": "Manual"
+    },
+    "empty": "No reviews yet. Add your first one to start building trust.",
+    "emptyFiltered": "No reviews match this filter.",
+    "deleteAction": "Delete",
+    "deleteConfirm": {
+      "title": "Delete this review?",
+      "description": "This only removes it from your demo data — it can't be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "addModal": {
+      "title": "Add a Review",
+      "description": "In a real account this would also appear on your widget once tagged. Here, it's added to your local demo data.",
+      "customerLabel": "Customer name",
+      "roleCompanyLabel": "Role & company",
+      "roleCompanyHelper": "Used by the AI to detect the industry — try including a word like “clinic”, “shop”, or “realty”.",
+      "contentLabel": "Review content",
+      "ratingLabel": "Rating",
+      "sourceLabel": "Source",
+      "submit": "Add Review",
+      "cancel": "Cancel"
+    }
   },
   "widgetSettingsPage": {
     "title": "Widget Settings",
@@ -332,14 +486,43 @@
     "rulesDescription": "Match visitor context (UTM parameters or URL path) to the right review tags.",
     "addRule": "Add Rule",
     "limitsTitle": "Usage Limits",
-    "limitsDescription": "Your current plan's monthly impression allowance."
+    "limitsDescription": "Your current plan's monthly impression allowance.",
+    "noDomains": "No domains yet — your widget won't render anywhere until you add one.",
+    "noRules": "No display rules yet — visitors will always see your top-rated general reviews.",
+    "addDomainModal": {
+      "title": "Add Allowed Domain",
+      "description": "Only requests from this domain will be able to load your widget.",
+      "label": "Domain",
+      "placeholder": "example.com",
+      "invalid": "Enter a valid domain, e.g. example.com",
+      "duplicate": "This domain is already in the list.",
+      "submit": "Add Domain",
+      "cancel": "Cancel"
+    },
+    "addRuleModal": {
+      "title": "Add Display Rule",
+      "description": "Match visitor context to the review tags that should be shown.",
+      "matchTypeLabel": "Match by",
+      "utmParam": "UTM parameter",
+      "urlPath": "URL path",
+      "matchKeyLabel": "Parameter name",
+      "matchKeyPlaceholder": "utm_industry",
+      "matchValueLabel": "Value to match",
+      "matchValuePlaceholderUtm": "medical",
+      "matchValuePlaceholderPath": "/solutions/real-estate",
+      "tagsLabel": "Show reviews tagged",
+      "submit": "Add Rule",
+      "cancel": "Cancel"
+    }
   },
   "analyticsPage": {
     "title": "Analytics",
     "subtitle": "Track impressions, clicks and conversion lift by campaign.",
     "impressionsOverTime": "Impressions over time",
     "topPerformingReviews": "Top performing reviews",
-    "byIndustry": "Performance by industry"
+    "byIndustry": "Performance by industry",
+    "noTaggedReviews": "No tagged reviews yet.",
+    "noReviews": "No reviews yet."
   },
   "billingPage": {
     "title": "Billing",
@@ -347,10 +530,29 @@
     "currentPlan": "Current Plan",
     "changePlan": "Change Plan",
     "cancelSubscription": "Cancel Subscription",
+    "reactivateSubscription": "Reactivate Subscription",
+    "statusActive": "Active",
+    "statusCanceled": "Canceled — your widget still works until the period ends",
     "invoiceHistory": "Invoice History",
+    "currentPlanBadge": "Current plan",
+    "switchToPlan": "Switch to this plan",
+    "cancelConfirm": {
+      "title": "Cancel your subscription?",
+      "description": "This is a demo, so nothing is actually billed — but in a real account your widget would keep working until the end of the current billing cycle, then stop.",
+      "confirm": "Cancel Subscription",
+      "cancel": "Keep Subscription"
+    },
     "plans": {
-      "starter": { "name": "Starter", "price": "$29/mo", "description": "Up to 10,000 impressions, 50 reviews." },
-      "growth": { "name": "Growth", "price": "$79/mo", "description": "Up to 50,000 impressions, unlimited reviews." }
+      "starter": {
+        "name": "Starter",
+        "price": "$29/mo",
+        "description": "Up to 10,000 impressions, 50 reviews."
+      },
+      "growth": {
+        "name": "Growth",
+        "price": "$79/mo",
+        "description": "Up to 50,000 impressions, unlimited reviews."
+      }
     }
   },
   "settingsPage": {
@@ -364,6 +566,12 @@
     "saveChanges": "Save changes",
     "dangerZoneTitle": "Danger Zone",
     "dangerZoneDescription": "Deleting your account permanently removes all reviews, widgets and analytics. This cannot be undone.",
-    "deleteAccount": "Delete Account"
+    "deleteAccount": "Delete Account",
+    "deleteConfirm": {
+      "title": "Delete your account?",
+      "description": "This is a demo account, so this simply resets all your local demo data (reviews, domains, rules, plan) back to the starting sample — nothing is billed or truly deleted.",
+      "confirm": "Delete Account",
+      "cancel": "Cancel"
+    }
   }
 }

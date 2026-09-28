@@ -1,9 +1,8 @@
 import { EmbedScriptPanel } from '@/components/dashboard/embed-script-panel';
 import { DashboardHeader } from '@/components/dashboard/header';
 import { RecentReviewsTable } from '@/components/dashboard/reviews-table';
-import { StatCard } from '@/components/dashboard/stat-card';
+import { DashboardStatsGrid } from '@/components/dashboard/dashboard-stats-grid';
 import { WidgetCustomizationPanel } from '@/components/dashboard/widget-customization-panel';
-import { dashboardStats } from '@/lib/mock-dashboard-data';
 
 export default function DashboardPage() {
   return (
@@ -13,11 +12,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
         {/* Left column: stats + recent reviews */}
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-2">
-            {dashboardStats.map((stat) => (
-              <StatCard key={stat.key} stat={stat} />
-            ))}
-          </div>
+          <DashboardStatsGrid className="grid grid-cols-2 gap-4 xl:grid-cols-2" />
           <RecentReviewsTable />
         </div>
 

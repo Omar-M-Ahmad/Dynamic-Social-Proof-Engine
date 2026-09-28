@@ -26,6 +26,7 @@ export function WidgetCustomizationPanel() {
   const [activeTab, setActiveTab] = useState<TabKey>("style");
   const [activeColor, setActiveColor] = useState<(typeof COLOR_SCHEMES)[number]["id"]>("indigo");
   const [activeType, setActiveType] = useState<(typeof WIDGET_TYPES)[number]["id"]>("popup");
+  const [previewVisible, setPreviewVisible] = useState(true);
 
   return (
     <div className="rounded-xl border border-gray-100 bg-white p-4 sm:p-5">
@@ -96,7 +97,20 @@ export function WidgetCustomizationPanel() {
 
           <div>
             <p className="mb-2.5 text-xs font-medium text-gray-500">{t("preview")}</p>
-            <WidgetPreviewCard accentHex={COLOR_SCHEMES.find((c) => c.id === activeColor)!.hex} />
+            {previewVisible ? (
+              <WidgetPreviewCard
+                accentHex={COLOR_SCHEMES.find((c) => c.id === activeColor)!.hex}
+                onDismiss={() => setPreviewVisible(false)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPreviewVisible(true)}
+                className="w-full rounded-lg border border-dashed border-gray-200 py-3 text-xs font-medium text-gray-500 hover:border-gray-300"
+              >
+                {t("showPreview")}
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -108,13 +122,14 @@ export function WidgetCustomizationPanel() {
   );
 }
 
-function WidgetPreviewCard({ accentHex }: { accentHex: string }) {
+function WidgetPreviewCard({ accentHex, onDismiss }: { accentHex: string; onDismiss: () => void }) {
   const t = useTranslations("dashboard.widgetCustomization");
 
   return (
     <div className="relative rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
       <button
         type="button"
+        onClick={onDismiss}
         aria-label="Dismiss preview"
         className="absolute end-3 top-3 text-gray-300 hover:text-gray-400"
       >

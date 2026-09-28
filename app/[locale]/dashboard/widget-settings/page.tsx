@@ -1,15 +1,26 @@
-import { Globe, GitBranch, Gauge, Plus } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+"use client";
 
-const ALLOWED_DOMAINS = ["example.com", "app.example.com"];
+import { useState } from "react";
+import { Globe, GitBranch, Gauge, Plus, X } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useDemoStore } from "@/lib/demo/store";
+import { PLAN_IMPRESSION_LIMITS } from "@/lib/demo/seed";
+import { STATIC_IMPRESSIONS } from "@/lib/demo/analytics-constants";
+import { CategoryBadge } from "@/components/ui/category-badge";
+import { AddDomainModal } from "@/components/dashboard/add-domain-modal";
+import { AddRuleModal } from "@/components/dashboard/add-rule-modal";
 
-const DISPLAY_RULES = [
-  { match: "utm_industry = medical", tags: ["healthcare"] },
-  { match: "/solutions/real-estate", tags: ["real-estate"] },
-];
+export default function WidgetSettingsPage() {
+  const t = useTranslations("widgetSettingsPage");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
+  const { state, removeDomain, removeRule } = useDemoStore();
 
-export default async function WidgetSettingsPage() {
-  const t = await getTranslations("widgetSettingsPage");
+  const [domainModalOpen, setDomainModalOpen] = useState(false);
+  const [ruleModalOpen, setRuleModalOpen] = useState(false);
+
+  const impressionLimit = PLAN_IMPRESSION_LIMITS[state.plan];
+  const usagePercent = Math.min(100, Math.round((STATIC_IMPRESSIONS / impressionLimit) * 100));
 
   return (
     <div className="space-y-6">
@@ -26,20 +37,34 @@ export default async function WidgetSettingsPage() {
           </div>
           <p className="mb-4 text-xs text-gray-400">{t("domainsDescription")}</p>
 
-          <ul className="space-y-2">
-            {ALLOWED_DOMAINS.map((domain) => (
-              <li
-                key={domain}
-                className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-sm text-gray-700"
-                dir="ltr"
-              >
-                {domain}
-              </li>
-            ))}
-          </ul>
+          {state.domains.length === 0 ? (
+            <p className="rounded-lg bg-gray-50 px-3 py-4 text-center text-xs text-gray-400">
+              {t("noDomains")}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {state.domains.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-sm text-gray-700"
+                >
+                  <span dir="ltr">{d.domain}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeDomain(d.id)}
+                    aria-label={tCommon("remove")}
+                    className="text-gray-300 hover:text-rose-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <button
             type="button"
+            onClick={() => setDomainModalOpen(true)}
             className="mt-3 flex items-center gap-2 rounded-lg border border-dashed border-gray-200 px-3 py-2 text-sm font-medium text-gray-500 hover:border-gray-300"
           >
             <Plus className="h-4 w-4" />
@@ -54,28 +79,40 @@ export default async function WidgetSettingsPage() {
           </div>
           <p className="mb-4 text-xs text-gray-400">{t("rulesDescription")}</p>
 
-          <ul className="space-y-2">
-            {DISPLAY_RULES.map((rule) => (
-              <li key={rule.match} className="rounded-lg border border-gray-100 px-3 py-2">
-                <p dir="ltr" className="text-start font-mono text-xs text-gray-700">
-                  {rule.match}
-                </p>
-                <div className="mt-1.5 flex gap-1.5">
-                  {rule.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700"
+          {state.rules.length === 0 ? (
+            <p className="rounded-lg bg-gray-50 px-3 py-4 text-center text-xs text-gray-400">
+              {t("noRules")}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {state.rules.map((rule) => (
+                <li key={rule.id} className="rounded-lg border border-gray-100 px-3 py-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p dir="ltr" className="text-start font-mono text-xs text-gray-700">
+                      {rule.matchType === "utm_param" ? `${rule.matchKey}=${rule.matchValue}` : rule.matchValue}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => removeRule(rule.id)}
+                      aria-label={tCommon("remove")}
+                      className="shrink-0 text-gray-300 hover:text-rose-600"
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {rule.tags.map((tag) => (
+                      <CategoryBadge key={tag} categoryKey={tag} />
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <button
             type="button"
+            onClick={() => setRuleModalOpen(true)}
             className="mt-3 flex items-center gap-2 rounded-lg border border-dashed border-gray-200 px-3 py-2 text-sm font-medium text-gray-500 hover:border-gray-300"
           >
             <Plus className="h-4 w-4" />
@@ -91,13 +128,19 @@ export default async function WidgetSettingsPage() {
           <p className="mb-4 text-xs text-gray-400">{t("limitsDescription")}</p>
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
-            <div className="h-full w-[62%] rounded-full bg-brand-600" />
+            <div
+              className="h-full rounded-full bg-brand-600 transition-all"
+              style={{ width: `${usagePercent}%` }}
+            />
           </div>
           <p className="mt-2 text-xs text-gray-500" dir="ltr">
-            12,482 / 20,000
+            {format.number(STATIC_IMPRESSIONS)} / {format.number(impressionLimit)}
           </p>
         </section>
       </div>
+
+      <AddDomainModal open={domainModalOpen} onClose={() => setDomainModalOpen(false)} />
+      <AddRuleModal open={ruleModalOpen} onClose={() => setRuleModalOpen(false)} />
     </div>
   );
 }
