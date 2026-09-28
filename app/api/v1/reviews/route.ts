@@ -7,9 +7,8 @@
 // so the user never waits on an LLM round-trip to see their review saved.
 // =============================================================================
 
-import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db/client";
-import { reviews as reviewsTable } from "@/lib/db/schema";
+import { after, NextRequest, NextResponse } from "next/server";
+import { createReview } from "@/lib/db/reviews";
 import { tagReview } from "@/lib/ai/tagging";
 import { getSessionTenantId } from "@/lib/auth/session";
 
@@ -41,29 +40,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "rating must be between 1 and 5." }, { status: 400 });
   }
 
-  const [created] = await db
-    .insert(reviewsTable)
-    .values({
-      tenantId,
-      authorName: body.authorName.trim(),
-      authorRoleCompany: body.authorRoleCompany?.trim() ?? null,
-      content: body.content.trim(),
-      rating: body.rating ?? null,
-      avatarUrl: body.avatarUrl ?? null,
-      source: body.source ?? "manual",
-    })
-    .returning({ id: reviewsTable.id });
-
-  if (!created) {
-    return NextResponse.json({ error: "Failed to create review." }, { status: 500 });
-  }
-
-  // Dispatch AI tagging without blocking the response. If this process gets
-  // killed before it finishes, the row stays 'pending' and the scheduled
-  // sweep (processPendingTaggingQueue) picks it up as a safety net.
-  void tagReview(created.id).catch((err) => {
-    console.error(`[ai-tagging] failed for review ${created.id}:`, err);
+  const reviewId = await createReview(tenantId, {
+    authorName: body.authorName.trim(),
+    authorRoleCompany: body.authorRoleCompany?.trim(),
+    content: body.content.trim(),
+    rating: body.rating,
+    avatarUrl: body.avatarUrl,
+    source: body.source,
   });
 
-  return NextResponse.json({ id: created.id, status: "created" }, { status: 201 });
+  // Dispatch AI tagging after the response is committed. If the process dies
+  // first, the row stays 'pending' and the scheduled sweep picks it up.
+  after(() =>
+    tagReview(reviewId).catch((err) => {
+      console.error(`[ai-tagging] failed for review ${reviewId}:`, err);
+    })
+  );
+
+  return NextResponse.json({ id: reviewId, status: "created" }, { status: 201 });
 }

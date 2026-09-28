@@ -1,26 +1,32 @@
-"use client";
-
-import { useState } from "react";
-import { MobileTopbar } from "@/components/dashboard/mobile-topbar";
-import { DashboardSidebar } from "@/components/dashboard/sidebar";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { LoadError } from "@/components/feedback/load-error";
+import { requireViewer } from "@/lib/auth/guards";
 import { DemoProvider } from "@/lib/demo/store";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+/**
+ * Sample-data dashboard. Guarded server-side: guests are sent to /login and
+ * paying subscribers to the real /workspace. What renders here is always a
+ * signed-in, unsubscribed member — shown under THEIR name and email.
+ */
+export default async function DemoDashboardLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const access = await requireViewer(locale, "demo");
+  if (!access.ok) return <LoadError />;
+
+  const { id, name, email } = access.data;
+  const account = { name, email };
 
   return (
-    <DemoProvider>
-      <div className="h-screen bg-[#F8F9FC] lg:flex">
-        <DashboardSidebar open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <MobileTopbar onOpenMenu={() => setMobileMenuOpen(true)} />
-          <DemoBanner />
-
-          <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:overflow-y-auto">{children}</main>
-        </div>
-      </div>
+    <DemoProvider account={account} storageScope={id}>
+      <DashboardShell variant="demo" account={account}>
+        {children}
+      </DashboardShell>
     </DemoProvider>
   );
 }

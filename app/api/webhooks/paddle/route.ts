@@ -11,23 +11,7 @@ import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { tenants as tenantsTable } from "@/lib/db/schema";
-
-interface PlanLimits {
-  impressions: number;
-  reviews: number | null; // null = unlimited
-}
-
-const STARTER_LIMITS: PlanLimits = { impressions: 10_000, reviews: 50 };
-const GROWTH_LIMITS: PlanLimits = { impressions: 50_000, reviews: null };
-
-const PLAN_LIMITS: Record<string, PlanLimits> = {
-  starter: STARTER_LIMITS,
-  growth: GROWTH_LIMITS,
-};
-
-function limitsForPlan(planName: string): PlanLimits {
-  return PLAN_LIMITS[planName] ?? STARTER_LIMITS;
-}
+import { limitsForPlan, planFromPriceId } from "@/lib/billing/plans";
 
 /**
  * Verifies the Paddle-Signature header using HMAC-SHA256 against the raw body.
@@ -85,7 +69,7 @@ export async function POST(request: NextRequest) {
       case "subscription.created":
       case "subscription.activated": {
         const tenantId = data.custom_data?.tenant_id;
-        const planName = resolvePlanFromPriceId(data.items?.[0]?.price?.id);
+        const planName = planFromPriceId(data.items?.[0]?.price?.id);
         if (!tenantId) break;
 
         const limits = limitsForPlan(planName);
@@ -106,7 +90,7 @@ export async function POST(request: NextRequest) {
       }
 
       case "subscription.updated": {
-        const planName = resolvePlanFromPriceId(data.items?.[0]?.price?.id);
+        const planName = planFromPriceId(data.items?.[0]?.price?.id);
         const limits = limitsForPlan(planName);
         await db
           .update(tenantsTable)
@@ -150,13 +134,4 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ received: true }, { status: 200 });
-}
-
-function resolvePlanFromPriceId(priceId: string | undefined): string {
-  const starterPriceId = process.env.PADDLE_PRICE_ID_STARTER;
-  const growthPriceId = process.env.PADDLE_PRICE_ID_GROWTH;
-
-  if (priceId === growthPriceId) return "growth";
-  if (priceId === starterPriceId) return "starter";
-  return "starter"; // safe default rather than throwing on an unrecognized price
 }

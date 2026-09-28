@@ -3,13 +3,16 @@
  * Vanilla JS, zero dependencies, target size < 10KB minified.
  *
  * Usage on customer sites:
- *   <script src="https://cdn.yoursaas.com/widget.js" data-api-key="TENANT_KEY" async></script>
+ *   <script src="https://YOUR-APP/widget-src/widget.js" data-api-key="TENANT_KEY" async></script>
+ *
+ * The API origin is derived from the script's own src, so the same file works
+ * on any deployment (and self-hosted CDNs) with no per-environment editing.
  */
 (function () {
   "use strict";
 
-  var API_BASE = "https://api.yoursaas.com/api/v1/widget/render";
   var SCRIPT_TAG = document.currentScript;
+  var API_BASE = new URL("/api/v1/widget/render", SCRIPT_TAG && SCRIPT_TAG.src ? SCRIPT_TAG.src : window.location.href).toString();
 
   function getApiKey() {
     return SCRIPT_TAG ? SCRIPT_TAG.getAttribute("data-api-key") : null;

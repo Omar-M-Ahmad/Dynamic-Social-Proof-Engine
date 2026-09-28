@@ -4,18 +4,20 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { registerAction, type AuthFormState } from "@/lib/auth/actions";
+import { IDLE_STATE } from "@/lib/actions/state";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/validation";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
 import { PasswordField } from "@/components/auth/password-field";
-import { FormAlert } from "@/components/auth/form-alert";
-
-const INITIAL_STATE: AuthFormState = {};
+import { useActionToast } from "@/lib/actions/use-action-toast";
 
 /** Registration form; see LoginForm for the purpose of the hidden `plan` field. */
 export function RegisterForm({ plan }: { plan?: string }) {
   const t = useTranslations("auth");
-  const [state, formAction, isPending] = useActionState(registerAction, INITIAL_STATE);
+  const [state, formAction, isPending] = useActionState(registerAction, IDLE_STATE);
+
+  // Form-level failures (wrong credentials, DB down...) surface as a toast.
+  useActionToast(state, "auth.errors");
 
   const fieldError = (name: string) => {
     const code = state.fieldErrors?.[name];
@@ -24,7 +26,6 @@ export function RegisterForm({ plan }: { plan?: string }) {
 
   return (
     <form action={formAction} noValidate className="space-y-4">
-      {state.formError ? <FormAlert message={t(`errors.${state.formError}`)} /> : null}
       {plan ? <input type="hidden" name="plan" value={plan} /> : null}
 
       <TextField

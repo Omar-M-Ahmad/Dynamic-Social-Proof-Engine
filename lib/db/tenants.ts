@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "./client";
 import { tenants as tenantsTable } from "./schema";
 import type { Tenant } from "../types";
+import { MAX_ALLOWED_DOMAINS } from "../domains";
 
 function mapTenant(row: typeof tenantsTable.$inferSelect): Tenant {
   return {
@@ -15,6 +16,7 @@ function mapTenant(row: typeof tenantsTable.$inferSelect): Tenant {
     subscriptionStatus: row.subscriptionStatus as Tenant["subscriptionStatus"],
     monthlyImpressionLimit: row.monthlyImpressionLimit,
     monthlyImpressionCount: row.monthlyImpressionCount,
+    currentPeriodEnd: row.currentPeriodEnd?.toISOString() ?? null,
   };
 }
 
@@ -86,23 +88,64 @@ export async function getTenantCredentialsByEmail(email: string): Promise<Tenant
   return row ?? null;
 }
 
-/** Fetches the fields the checkout flow needs (identity only — no secrets). */
-export async function getTenantIdentity(
-  tenantId: string
-): Promise<{ id: string; email: string; name: string; plan: string; subscriptionStatus: string } | null> {
-  const [row] = await db
-    .select({
-      id: tenantsTable.id,
-      email: tenantsTable.email,
-      name: tenantsTable.name,
-      plan: tenantsTable.plan,
-      subscriptionStatus: tenantsTable.subscriptionStatus,
-    })
-    .from(tenantsTable)
-    .where(eq(tenantsTable.id, tenantId))
-    .limit(1);
+/** Fetches a full tenant by primary key. Returns null when it no longer exists. */
+export async function getTenantById(tenantId: string): Promise<Tenant | null> {
+  const [row] = await db.select().from(tenantsTable).where(eq(tenantsTable.id, tenantId)).limit(1);
+  return row ? mapTenant(row) : null;
+}
 
-  return row ?? null;
+/** Updates the display name. Returns false when the tenant no longer exists. */
+export async function updateTenantName(tenantId: string, name: string): Promise<boolean> {
+  const updated = await db
+    .update(tenantsTable)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(tenantsTable.id, tenantId))
+    .returning({ id: tenantsTable.id });
+  return updated.length > 0;
+}
+
+/** Permanently deletes a tenant; reviews, rules and analytics cascade in the DB. */
+export async function deleteTenant(tenantId: string): Promise<void> {
+  await db.delete(tenantsTable).where(eq(tenantsTable.id, tenantId));
+}
+
+export type AddDomainOutcome = "added" | "exists" | "limit";
+
+/**
+ * Appends a domain in ONE atomic UPDATE. The WHERE clause enforces both
+ * "not already present" and the per-tenant cap, so concurrent requests can
+ * never exceed the limit or create duplicates. On a miss, a cheap follow-up
+ * read tells the caller which rule blocked it.
+ */
+export async function addAllowedDomain(tenantId: string, domain: string): Promise<AddDomainOutcome> {
+  const column = tenantsTable.allowedDomains;
+  const updated = await db
+    .update(tenantsTable)
+    .set({ allowedDomains: sql`array_append(${column}, ${domain}::text)`, updatedAt: new Date() })
+    .where(
+      and(
+        eq(tenantsTable.id, tenantId),
+        sql`NOT (${domain}::text = ANY(${column}))`,
+        sql`coalesce(array_length(${column}, 1), 0) < ${MAX_ALLOWED_DOMAINS}`
+      )
+    )
+    .returning({ id: tenantsTable.id });
+
+  if (updated.length > 0) return "added";
+
+  const tenant = await getTenantById(tenantId);
+  return tenant?.allowedDomains.includes(domain) ? "exists" : "limit";
+}
+
+/** Removes a domain from the tenant's allow-list (no-op when absent). */
+export async function removeAllowedDomain(tenantId: string, domain: string): Promise<void> {
+  await db
+    .update(tenantsTable)
+    .set({
+      allowedDomains: sql`array_remove(${tenantsTable.allowedDomains}, ${domain}::text)`,
+      updatedAt: new Date(),
+    })
+    .where(eq(tenantsTable.id, tenantId));
 }
 
 /**

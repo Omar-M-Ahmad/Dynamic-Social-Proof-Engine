@@ -1,7 +1,7 @@
 import { ArrowLeft, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { MarketingNavbar } from "@/components/marketing/navbar";
+import { SiteNavbar } from "@/components/marketing/site-navbar";
 import { MarketingFooter } from "@/components/marketing/footer";
 
 interface TitledItem {
@@ -18,7 +18,7 @@ export default function GuidePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <MarketingNavbar />
+      <SiteNavbar />
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <Link
           href="/"

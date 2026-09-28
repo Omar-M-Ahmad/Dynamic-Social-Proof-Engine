@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
-import { getCurrentTenantId } from "@/lib/auth/session";
+import { dashboardPathFor, getViewer } from "@/lib/auth/viewer";
 import { isPaidPlan } from "@/lib/billing/plans";
+import { attempt } from "@/lib/result";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.login");
@@ -23,10 +24,12 @@ export default async function LoginPage({
   // Only a known plan slug is ever forwarded — arbitrary query input is dropped.
   const plan = isPaidPlan(rawPlan) ? rawPlan : undefined;
 
-  // An already-authenticated visitor has no business on the login page.
-  if (await getCurrentTenantId()) {
+  // A signed-in visitor has no business here. If the account lookup fails we
+  // simply show the form (fail open for guests; the action re-checks anyway).
+  const viewer = await attempt(getViewer, "auth:page-viewer");
+  if (viewer.ok && viewer.data) {
     redirect({
-      href: plan ? { pathname: "/checkout", query: { plan } } : "/dashboard",
+      href: plan ? { pathname: "/checkout", query: { plan } } : dashboardPathFor(viewer.data),
       locale,
     });
   }

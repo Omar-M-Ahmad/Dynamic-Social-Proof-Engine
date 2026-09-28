@@ -6,6 +6,7 @@ import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 interface CheckoutLauncherProps {
   /** Paddle price id resolved on the server; null when the env var is missing. */
@@ -45,12 +46,19 @@ export function CheckoutLauncher({
   planPrice,
 }: CheckoutLauncherProps) {
   const t = useTranslations("checkout");
+  const toast = useToast();
   const isConfigured = Boolean(priceId && clientToken);
 
   const [status, setStatus] = useState<Status>(isConfigured ? "initializing" : "misconfigured");
   const paddleRef = useRef<Paddle | undefined>(undefined);
   // Guards against React Strict Mode's double-invoked effect opening two overlays.
   const autoOpenedRef = useRef(false);
+
+  /** Single exit for every payment-window failure: state + a visible toast. */
+  const fail = useCallback(() => {
+    setStatus("failed");
+    toast.error(t("failed"));
+  }, [toast, t]);
 
   const openCheckout = useCallback(() => {
     const paddle = paddleRef.current;
@@ -82,13 +90,13 @@ export function CheckoutLauncher({
       eventCallback: (event) => {
         // Compared as string literals: Paddle's CheckoutEventNames enum is type-only.
         if (event.name === "checkout.closed") setStatus("closed");
-        if (event.name === "checkout.error" || event.name === "checkout.failed") setStatus("failed");
+        if (event.name === "checkout.error" || event.name === "checkout.failed") fail();
       },
     })
       .then((paddle) => {
         if (cancelled) return;
         if (!paddle) {
-          setStatus("failed");
+          fail();
           return;
         }
         paddleRef.current = paddle;
@@ -96,13 +104,13 @@ export function CheckoutLauncher({
       })
       .catch((error) => {
         console.error("[checkout] Paddle.js failed to initialize:", error);
-        if (!cancelled) setStatus("failed");
+        if (!cancelled) fail();
       });
 
     return () => {
       cancelled = true;
     };
-  }, [isConfigured, clientToken, openCheckout]);
+  }, [isConfigured, clientToken, openCheckout, fail]);
 
   if (status === "misconfigured") {
     return (
@@ -130,13 +138,6 @@ export function CheckoutLauncher({
         </p>
       ) : (
         <>
-          {status === "failed" ? (
-            <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-rose-100 bg-rose-50 px-3.5 py-3 text-sm text-rose-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{t("failed")}</span>
-            </div>
-          ) : null}
-
           <Button
             onClick={openCheckout}
             disabled={status === "open"}

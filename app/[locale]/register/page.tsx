@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
-import { getCurrentTenantId } from "@/lib/auth/session";
+import { dashboardPathFor, getViewer } from "@/lib/auth/viewer";
 import { isPaidPlan } from "@/lib/billing/plans";
+import { attempt } from "@/lib/result";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.register");
@@ -22,9 +23,10 @@ export default async function RegisterPage({
   const { plan: rawPlan } = await searchParams;
   const plan = isPaidPlan(rawPlan) ? rawPlan : undefined;
 
-  if (await getCurrentTenantId()) {
+  const viewer = await attempt(getViewer, "auth:page-viewer");
+  if (viewer.ok && viewer.data) {
     redirect({
-      href: plan ? { pathname: "/checkout", query: { plan } } : "/dashboard",
+      href: plan ? { pathname: "/checkout", query: { plan } } : dashboardPathFor(viewer.data),
       locale,
     });
   }

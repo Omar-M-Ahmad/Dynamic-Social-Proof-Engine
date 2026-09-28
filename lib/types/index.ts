@@ -12,6 +12,8 @@ export interface Tenant {
   subscriptionStatus: "trialing" | "active" | "past_due" | "canceled";
   monthlyImpressionLimit: number;
   monthlyImpressionCount: number;
+  /** ISO end of the current paid period; null before the first payment. */
+  currentPeriodEnd: string | null;
 }
 
 export type AiTaggingStatus = "pending" | "processing" | "done" | "failed";

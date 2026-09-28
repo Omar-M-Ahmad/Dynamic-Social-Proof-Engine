@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "./client";
 import { displayRules, reviews as reviewsTable, widgetAnalytics } from "./schema";
 import type { Review } from "../types";
@@ -119,4 +119,64 @@ export async function logAnalyticsEvent(params: {
     utmCampaign: params.utmCampaign ?? null,
     utmIndustry: params.utmIndustry ?? null,
   });
+}
+
+/** Fields accepted when creating a review (already validated by the caller). */
+export interface NewReviewInput {
+  authorName: string;
+  authorRoleCompany?: string | null;
+  content: string;
+  rating?: number | null;
+  avatarUrl?: string | null;
+  source?: "manual" | "csv" | "google" | "trustpilot";
+}
+
+/**
+ * Inserts a review in the 'pending' AI-tagging state and returns its id.
+ * Tagging itself is dispatched by the caller AFTER the response is committed.
+ */
+export async function createReview(tenantId: string, input: NewReviewInput): Promise<string> {
+  const [created] = await db
+    .insert(reviewsTable)
+    .values({
+      tenantId,
+      authorName: input.authorName,
+      authorRoleCompany: input.authorRoleCompany ?? null,
+      content: input.content,
+      rating: input.rating ?? null,
+      avatarUrl: input.avatarUrl ?? null,
+      source: input.source ?? "manual",
+    })
+    .returning({ id: reviewsTable.id });
+
+  if (!created) throw new Error("Review insert returned no row.");
+  return created.id;
+}
+
+/** Newest-first list for the dashboard table (bounded to keep the page light). */
+export async function listReviews(tenantId: string, limit = 200): Promise<Review[]> {
+  const rows = await db
+    .select()
+    .from(reviewsTable)
+    .where(eq(reviewsTable.tenantId, tenantId))
+    .orderBy(desc(reviewsTable.createdAt))
+    .limit(limit);
+  return rows.map(mapReview);
+}
+
+export async function countReviews(tenantId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(reviewsTable)
+    .where(eq(reviewsTable.tenantId, tenantId));
+  return row?.total ?? 0;
+}
+
+/** Deletes a review only if it belongs to the tenant (prevents cross-tenant deletes). */
+export async function deleteReview(tenantId: string, reviewId: string): Promise<boolean> {
+  const deleted = await db
+    .delete(reviewsTable)
+    .where(and(eq(reviewsTable.id, reviewId), eq(reviewsTable.tenantId, tenantId)))
+    .returning({ id: reviewsTable.id });
+  return deleted.length > 0;
 }

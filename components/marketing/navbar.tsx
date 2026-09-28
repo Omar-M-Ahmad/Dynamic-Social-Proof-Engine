@@ -5,6 +5,8 @@ import { Menu, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AuthActions } from "@/components/marketing/auth-actions";
+import type { DashboardPath } from "@/lib/auth/viewer";
 
 const SECTION_LINKS = [
   { hash: "how-it-works", key: "howItWorks" },
@@ -13,7 +15,7 @@ const SECTION_LINKS = [
   { hash: "faq", key: "faq" },
 ] as const;
 
-export function MarketingNavbar() {
+export function MarketingNavbar({ dashboardPath }: { dashboardPath: DashboardPath | null }) {
   const t = useTranslations("landing.nav");
   const tSidebar = useTranslations("sidebar");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -48,19 +50,7 @@ export function MarketingNavbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
-          <Link
-            href="/login"
-            className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
-          >
-            {t("login")}
-          </Link>
-          {/* Scrolls to the plan cards — each card's button starts a real checkout. */}
-          <Link
-            href={{ pathname: "/", hash: "pricing" }}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600/90"
-          >
-            {t("subscribe")}
-          </Link>
+          <AuthActions dashboardPath={dashboardPath} layout="inline" />
         </div>
 
         <button
@@ -96,20 +86,7 @@ export function MarketingNavbar() {
           </nav>
           <div className="mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3">
             <LanguageSwitcher className="self-start" />
-            <Link
-              href="/login"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg border border-gray-200 px-4 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              {t("login")}
-            </Link>
-            <Link
-              href={{ pathname: "/", hash: "pricing" }}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg bg-brand-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-brand-600/90"
-            >
-              {t("subscribe")}
-            </Link>
+            <AuthActions dashboardPath={dashboardPath} layout="stacked" onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       ) : null}

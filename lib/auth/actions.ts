@@ -13,9 +13,10 @@
 
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
+import { actionError, type ActionState } from "../actions/state";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "./password";
 import { endSession, startSession } from "./session";
-import { loginSchema, registerSchema, toFieldErrors, type FieldErrorCode } from "./validation";
+import { loginSchema, registerSchema, toFieldErrors } from "./validation";
 import {
   createTenant,
   EmailAlreadyRegisteredError,
@@ -23,14 +24,9 @@ import {
 } from "../db/tenants";
 import { isPaidPlan } from "../billing/plans";
 
-export type AuthFormState = {
-  /** Form-level error code (translated under `auth.errors`), if any. */
-  formError?: "invalidCredentials" | "emailTaken" | "unexpected";
-  /** Per-field validation error codes. */
-  fieldErrors?: Partial<Record<string, FieldErrorCode>>;
-  /** Echoed back so React 19's form reset doesn't wipe what the user typed. */
-  values?: { name?: string; email?: string };
-};
+/** Toast codes under messages `auth.errors`. */
+export type AuthErrorCode = "invalidCredentials" | "emailTaken" | "unexpected";
+export type AuthFormState = ActionState<AuthErrorCode>;
 
 /** Reads a form field as a string ("" when absent or a File). */
 function field(formData: FormData, key: string): string {
@@ -38,7 +34,10 @@ function field(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Chooses where to send the user after authenticating. */
+/**
+ * Chooses where to send the user after authenticating. Paid-plan intent goes to
+ * checkout; otherwise /dashboard, whose guard forwards subscribers to /workspace.
+ */
 async function redirectAfterAuth(formData: FormData): Promise<never> {
   const locale = await getLocale();
   const plan = field(formData, "plan");
@@ -58,13 +57,11 @@ export async function registerAction(
     email: field(formData, "email"),
     password: field(formData, "password"),
   };
+  const values = { name: input.name, email: input.email };
 
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success) {
-    return {
-      fieldErrors: toFieldErrors(parsed.error),
-      values: { name: input.name, email: input.email },
-    };
+    return actionError("unexpected", { fieldErrors: toFieldErrors(parsed.error), values });
   }
 
   try {
@@ -76,11 +73,9 @@ export async function registerAction(
     });
     await startSession(tenant.id);
   } catch (error) {
-    if (error instanceof EmailAlreadyRegisteredError) {
-      return { formError: "emailTaken", values: { name: input.name, email: input.email } };
-    }
+    if (error instanceof EmailAlreadyRegisteredError) return actionError("emailTaken", { values });
     console.error("[auth] register failed:", error);
-    return { formError: "unexpected", values: { name: input.name, email: input.email } };
+    return actionError("unexpected", { values });
   }
 
   // redirect() throws by design, so it must live OUTSIDE the try/catch above.
@@ -92,10 +87,11 @@ export async function loginAction(
   formData: FormData
 ): Promise<AuthFormState> {
   const input = { email: field(formData, "email"), password: field(formData, "password") };
+  const values = { email: input.email };
 
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error), values: { email: input.email } };
+    return actionError("unexpected", { fieldErrors: toFieldErrors(parsed.error), values });
   }
 
   try {
@@ -108,21 +104,19 @@ export async function loginAction(
       credentials?.passwordHash ?? DUMMY_PASSWORD_HASH
     );
 
-    if (!credentials || !passwordOk) {
-      return { formError: "invalidCredentials", values: { email: input.email } };
-    }
+    if (!credentials || !passwordOk) return actionError("invalidCredentials", { values });
 
     await startSession(credentials.id);
   } catch (error) {
     console.error("[auth] login failed:", error);
-    return { formError: "unexpected", values: { email: input.email } };
+    return actionError("unexpected", { values });
   }
 
   return redirectAfterAuth(formData);
 }
 
+/** Ends the session and returns to the landing page (its navbar flips to guest). */
 export async function logoutAction(): Promise<void> {
   await endSession();
-  const locale = await getLocale();
-  redirect({ href: "/login", locale });
+  redirect({ href: "/", locale: await getLocale() });
 }

@@ -12,6 +12,16 @@ declare global {
   var __pgPool: Pool | undefined;
 }
 
+/**
+ * TLS is required by managed hosts (Supabase/Neon) in production, but a
+ * database on localhost (docker-compose, CI) usually has none — so a
+ * production build pointed at a local DB must not force it.
+ */
+function shouldUseSsl(connectionString: string | undefined): boolean {
+  if (process.env.NODE_ENV !== "production") return false;
+  return !/@(localhost|127\.0\.0\.1)(:|\/|$)/.test(connectionString ?? "");
+}
+
 function createPool(): Pool {
   return new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -20,7 +30,7 @@ function createPool(): Pool {
     connectionTimeoutMillis: 5_000,
     // Supabase's pooler requires TLS but ships a certificate that Node
     // won't validate against a public CA by default.
-    ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
+    ssl: shouldUseSsl(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined,
   });
 }
 

@@ -1,11 +1,22 @@
-import { CheckCircle2, Clock3 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Sentiment, TaggingStatus } from "@/lib/demo/types";
+import type { AiTaggingStatus } from "@/lib/types";
 
-export function TaggingStatusBadge({ status }: { status: TaggingStatus }) {
+/** Accepts the demo's 2-state status and the real pipeline's 4-state status. */
+export function TaggingStatusBadge({ status }: { status: TaggingStatus | AiTaggingStatus }) {
   const t = useTranslations("reviewsPage.filters");
 
-  if (status === "pending") {
+  if (status === "failed") {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700">
+        <AlertTriangle className="h-3.5 w-3.5" />
+        {t("failed")}
+      </span>
+    );
+  }
+
+  if (status === "pending" || status === "processing") {
     return (
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
         <Clock3 className="h-3.5 w-3.5 animate-pulse" />

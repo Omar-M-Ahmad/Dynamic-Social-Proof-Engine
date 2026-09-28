@@ -38,11 +38,18 @@ export const loginSchema = z.object({
   password: z.string().min(1, { error: "passwordRequired" }).max(PASSWORD_MAX_LENGTH, { error: "passwordTooLong" }),
 });
 
-/** Flattens a zod error into `{ field: errorCode }` (first issue per field wins). */
-export function toFieldErrors(error: z.ZodError): Partial<Record<string, FieldErrorCode>> {
+/**
+ * Flattens a zod error into `{ field: errorCode }` (first issue per field wins).
+ * `fallbackField` names the field for single-value schemas, whose issues have
+ * an empty path.
+ */
+export function toFieldErrors(
+  error: z.ZodError,
+  fallbackField = "form"
+): Partial<Record<string, FieldErrorCode>> {
   const result: Partial<Record<string, FieldErrorCode>> = {};
   for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? "form");
+    const field = String(issue.path[0] ?? fallbackField);
     if (!(field in result)) result[field] = issue.message as FieldErrorCode;
   }
   return result;

@@ -3,11 +3,14 @@
 // =============================================================================
 // Client-side "demo mode" data layer.
 //
-// There is no real signed-in account in this build, so every dashboard page
-// reads and writes through this single Context instead of a database. That
-// keeps every button genuinely functional (add a review, add a domain,
-// change plan...) while staying honest about what it is: a local, per-browser
-// demo, persisted to localStorage and reset any time.
+// The sample-data dashboard reads and writes through this single Context
+// instead of a database, so every button is functional (add a review, add a
+// domain, change plan...) while staying honest about what it is: local demo
+// data persisted to localStorage and resettable any time.
+//
+// IDENTITY is the exception: name/email always come from the signed-in
+// account (the `account` prop), never from storage, so the demo is shown as
+// belonging to whoever is logged in. Storage is namespaced per account.
 // =============================================================================
 
 import {
@@ -56,7 +59,6 @@ interface DemoContextValue {
   setPlan: (plan: PlanId) => void;
   cancelSubscription: () => void;
   reactivateSubscription: () => void;
-  updateAccount: (name: string, email: string) => void;
   resetDemoData: () => void;
 }
 
@@ -77,34 +79,49 @@ function classifySentiment(rating: number): DemoReview["sentiment"] {
   return "negative";
 }
 
-export function DemoProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<DemoState>(seedDemoState);
+interface DemoProviderProps {
+  /** Signed-in identity shown throughout the demo. */
+  account: DemoState["account"];
+  /** Stable per-user key (tenant id) so accounts on one browser don't share demo data. */
+  storageScope: string;
+  children: React.ReactNode;
+}
+
+export function DemoProvider({ account: accountProp, storageScope, children }: DemoProviderProps) {
+  // Re-derive by value: the server re-serializes the prop on every layout render,
+  // and a fresh object identity must not retrigger hydration or reset callbacks.
+  const account = useMemo(
+    () => ({ name: accountProp.name, email: accountProp.email }),
+    [accountProp.name, accountProp.email]
+  );
+  const storageKey = `${DEMO_STORAGE_KEY}:${storageScope}`;
+  const [state, setState] = useState<DemoState>(() => ({ ...seedDemoState(), account }));
   const [isHydrated, setIsHydrated] = useState(false);
   const taggingTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Hydrate from localStorage once, on the client only (avoids SSR mismatch).
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
-      if (raw) setState(JSON.parse(raw) as DemoState);
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) setState({ ...(JSON.parse(raw) as DemoState), account });
     } catch {
       // Corrupt or inaccessible storage — fall back to the seed silently.
     } finally {
       setIsHydrated(true);
     }
-  }, []);
+  }, [storageKey, account]);
 
   // Persist on every change, once hydrated (so we never overwrite saved
   // state with the seed before the read above completes).
   useEffect(() => {
     if (!isHydrated) return;
     try {
-      window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
       // Storage full or unavailable (private browsing) — demo still works
       // in-memory for the rest of the session.
     }
-  }, [state, isHydrated]);
+  }, [state, isHydrated, storageKey]);
 
   useEffect(() => {
     const timers = taggingTimers.current;
@@ -187,19 +204,15 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, subscriptionActive: true }));
   }, []);
 
-  const updateAccount = useCallback((name: string, email: string) => {
-    setState((prev) => ({ ...prev, account: { name, email } }));
-  }, []);
-
   const resetDemoData = useCallback(() => {
-    const fresh = seedDemoState();
+    const fresh = { ...seedDemoState(), account };
     setState(fresh);
     try {
-      window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(fresh));
+      window.localStorage.setItem(storageKey, JSON.stringify(fresh));
     } catch {
       // Ignore — in-memory reset already happened.
     }
-  }, []);
+  }, [account, storageKey]);
 
   const value = useMemo<DemoContextValue>(
     () => ({
@@ -214,7 +227,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       setPlan,
       cancelSubscription,
       reactivateSubscription,
-      updateAccount,
       resetDemoData,
     }),
     [
@@ -229,7 +241,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       setPlan,
       cancelSubscription,
       reactivateSubscription,
-      updateAccount,
       resetDemoData,
     ]
   );

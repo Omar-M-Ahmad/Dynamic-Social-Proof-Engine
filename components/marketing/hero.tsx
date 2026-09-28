@@ -1,6 +1,5 @@
 import { ArrowRight, PlayCircle, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 
 export function Hero() {
   const t = useTranslations("landing.hero");
@@ -28,13 +27,13 @@ export function Hero() {
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/dashboard"
+          <a
+            href="#pricing"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-600/90 sm:w-auto"
           >
             {t("ctaPrimary")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-          </Link>
+          </a>
           <a
             href="#how-it-works"
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 sm:w-auto"

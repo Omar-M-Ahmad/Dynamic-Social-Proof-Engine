@@ -1,48 +1,39 @@
 "use client";
 
-import {
-  LayoutDashboard,
-  Star,
-  Settings,
-  BarChart3,
-  CreditCard,
-  Settings2,
-  ChevronDown,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { LogOut, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { useDemoStore } from "@/lib/demo/store";
+import { LogoutButton } from "@/components/auth/logout-button";
+import type { NavItem } from "@/components/dashboard/nav-config";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/reviews", key: "reviews", icon: Star },
-  { href: "/dashboard/widget-settings", key: "widgetSettings", icon: Settings },
-  { href: "/dashboard/analytics", key: "analytics", icon: BarChart3 },
-  { href: "/dashboard/billing", key: "billing", icon: CreditCard },
-  { href: "/dashboard/settings", key: "settings", icon: Settings2 },
-] as const;
+export interface SidebarAccount {
+  name: string;
+  email: string;
+}
 
 interface DashboardSidebarProps {
+  items: readonly NavItem[];
+  rootHref: string;
+  account: SidebarAccount;
   /** Controls the mobile slide-in drawer. Always visible on large screens. */
   open: boolean;
   onClose: () => void;
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  return parts
+  return name
+    .trim()
+    .split(/\s+/)
     .slice(0, 2)
-    .map((p) => p.charAt(0).toUpperCase())
+    .map((part) => part.charAt(0).toUpperCase())
     .join("");
 }
 
-export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
+export function DashboardSidebar({ items, rootHref, account, open, onClose }: DashboardSidebarProps) {
   const t = useTranslations("nav");
   const tSidebar = useTranslations("sidebar");
+  const tCommon = useTranslations("common");
   const pathname = usePathname();
-  const { state } = useDemoStore();
 
   return (
     <>
@@ -62,7 +53,7 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
         }`}
       >
         <div className="flex items-center justify-between gap-3 px-6 py-6">
-          <div className="flex items-center gap-3">
+          <Link href="/" onClick={onClose} className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600">
               <Sparkles className="h-5 w-5 text-white" strokeWidth={2.25} />
             </div>
@@ -72,7 +63,7 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
               </p>
               <p className="text-xs leading-tight text-gray-400">{tSidebar("tagline")}</p>
             </div>
-          </div>
+          </Link>
           <button
             type="button"
             onClick={onClose}
@@ -84,8 +75,8 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
-            const isActive = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+          {items.map(({ href, key, icon: Icon }) => {
+            const isActive = href === rootHref ? pathname === href : pathname.startsWith(href);
             return (
               <Link
                 key={href}
@@ -106,15 +97,20 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
 
         <div className="mx-3 mb-4 mt-4 flex shrink-0 items-center gap-3 rounded-lg border border-gray-100 px-3 py-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-900 text-xs font-semibold text-white">
-            {getInitials(state.account.name)}
+            {getInitials(account.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-gray-900">{state.account.name}</p>
+            <p className="truncate text-sm font-medium text-gray-900">{account.name}</p>
             <p className="truncate text-xs text-gray-400" dir="ltr">
-              {state.account.email}
+              {account.email}
             </p>
           </div>
-          <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
+          <LogoutButton
+            label={tCommon("logout")}
+            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-600"
+          >
+            <LogOut className="h-4 w-4 rtl:-scale-x-100" />
+          </LogoutButton>
         </div>
       </aside>
     </>

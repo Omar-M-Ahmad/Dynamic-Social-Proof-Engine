@@ -9,6 +9,11 @@ const VARIANT_CLASS: Record<Variant, string> = {
   dangerOutline: "border border-rose-200 text-rose-600 hover:bg-rose-50",
 };
 
+/** Class string shared by <Button> and any element that must look like one (e.g. a logout <button> inside a form). */
+export function buttonClasses(variant: Variant = "primary", className = ""): string {
+  return `rounded-lg px-4 py-2 text-sm font-medium transition-colors ${VARIANT_CLASS[variant]} ${className}`.trim();
+}
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
 }
@@ -18,7 +23,7 @@ export function Button({ variant = "primary", className = "", type = "button", .
   return (
     <button
       type={type}
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${VARIANT_CLASS[variant]} ${className}`}
+      className={buttonClasses(variant, className)}
       {...props}
     />
   );

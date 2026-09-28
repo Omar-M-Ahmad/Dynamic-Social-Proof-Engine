@@ -1,12 +1,12 @@
 {
   "common": {
-    "openDashboard": "Open Dashboard",
     "language": "Language",
     "english": "English",
     "arabic": "العربية",
     "remove": "Remove",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "logout": "Log out"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -14,7 +14,9 @@
     "widgetSettings": "Widget Settings",
     "analytics": "Analytics",
     "billing": "Billing",
-    "settings": "Settings"
+    "settings": "Settings",
+    "overview": "Overview",
+    "connectSite": "Connect your site"
   },
   "sidebar": {
     "brand": "SocialProof AI",
@@ -28,13 +30,15 @@
       "faq": "FAQ",
       "login": "Log in",
       "guide": "User Guide",
-      "subscribe": "Subscribe"
+      "dashboard": "Dashboard",
+      "logout": "Log out",
+      "register": "Create account"
     },
     "hero": {
       "badge": "Trusted by 10,000+ growing businesses",
       "title": "Stop showing the wrong testimonials to the right visitors",
       "subtitle": "SocialProof AI automatically matches each visitor with the testimonial most relevant to them — by industry, use case, or ad campaign — so every landing page feels tailor-made. No developers required.",
-      "ctaPrimary": "Explore the Live Dashboard",
+      "ctaPrimary": "Choose your plan",
       "ctaSecondary": "See How It Works",
       "stats": {
         "customersValue": "10,000+",
@@ -181,8 +185,8 @@
     },
     "finalCta": {
       "title": "Ready to show every visitor the right proof?",
-      "subtitle": "Explore the full dashboard with sample data — no signup required.",
-      "cta": "Explore the Dashboard"
+      "subtitle": "Pick a plan and start showing every visitor the proof that fits them.",
+      "cta": "See plans & pricing"
     },
     "footer": {
       "tagline": "Dynamic Trust. Higher Conversions.",
@@ -278,7 +282,7 @@
           "body": "We may suspend any account that violates these terms, and we may update pricing or features in the future with at least 30 days' notice to existing customers."
         },
         {
-          "heading": "About demo mode",
+          "heading": "About the sample-data dashboard",
           "body": "Anything you see in the dashboard without an active subscription (reviews, domains, display rules) is local demo data, stored only in your own browser. It is never sent to our servers, and you can reset it at any time with the “Reset demo data” button."
         }
       ]
@@ -440,7 +444,8 @@
     "filters": {
       "all": "All",
       "pending": "Pending tagging",
-      "published": "Published"
+      "published": "Published",
+      "failed": "Tagging failed"
     },
     "table": {
       "customer": "Customer",
@@ -558,7 +563,7 @@
   },
   "settingsPage": {
     "title": "Settings",
-    "subtitle": "Manage your account, team and notification preferences.",
+    "subtitle": "Manage your account details and interface language.",
     "accountTitle": "Account",
     "languageTitle": "Language",
     "languageDescription": "Choose the language used across your dashboard and the public website.",
@@ -570,10 +575,13 @@
     "deleteAccount": "Delete Account",
     "deleteConfirm": {
       "title": "Delete your account?",
-      "description": "This is a demo account, so this simply resets all your local demo data (reviews, domains, rules, plan) back to the starting sample — nothing is billed or truly deleted.",
+      "description": "This permanently deletes your account, reviews, domains and analytics. This cannot be undone.",
       "confirm": "Delete Account",
       "cancel": "Cancel"
-    }
+    },
+    "emailHint": "Your email is your login and can't be changed here.",
+    "sessionTitle": "Session",
+    "sessionDescription": "Sign out of your account on this device."
   },
   "auth": {
     "fields": {
@@ -629,5 +637,128 @@
     "failed": "The payment window couldn't be opened. Please try again.",
     "misconfigured": "Billing isn't configured yet. Please contact support.",
     "securedBy": "Payments are securely processed by Paddle, our Merchant of Record."
+  },
+  "toast": {
+    "unexpected": "Something went wrong. Please try again.",
+    "close": "Dismiss",
+    "copyFailed": "Couldn't copy to the clipboard. Please copy it manually."
+  },
+  "errors": {
+    "title": "We couldn't load this page",
+    "description": "This is usually temporary. Please try again in a moment.",
+    "retry": "Try again",
+    "loadFailed": "We couldn't load your data. Please try again."
+  },
+  "feedback": {
+    "domainAdded": "Domain added.",
+    "domainRemoved": "Domain removed.",
+    "invalidDomain": "Enter a valid domain, e.g. example.com.",
+    "domainExists": "This domain is already in your list.",
+    "domainLimit": "You've reached the maximum number of domains.",
+    "reviewAdded": "Review added. AI tagging is running in the background.",
+    "reviewDeleted": "Review deleted.",
+    "reviewLimit": "You've reached your plan's review limit. Upgrade to add more.",
+    "invalidReview": "Please fill in the name and a review of at least 10 characters.",
+    "unauthorized": "Your session has expired. Please log in again.",
+    "unexpected": "Something went wrong on our side. Please try again.",
+    "profileSaved": "Your changes were saved.",
+    "activeSubscription": "Cancel your active subscription before deleting your account."
+  },
+  "workspace": {
+    "overview": {
+      "title": "Welcome, {name}",
+      "subtitle": "Here's where your social proof setup stands.",
+      "checklist": {
+        "title": "Get your widget live",
+        "allDoneTitle": "You're all set — your widget is live",
+        "domain": {
+          "title": "Add your website domain",
+          "description": "Only domains you allow can load your widget."
+        },
+        "review": {
+          "title": "Add your first review",
+          "description": "AI tags it automatically so it can be matched to visitors."
+        },
+        "install": {
+          "title": "Install the script on your site",
+          "description": "Paste one line into your site's <head> and this step completes itself."
+        }
+      },
+      "usage": {
+        "title": "Impressions this month",
+        "helper": "Counts each time your widget is served to a visitor."
+      },
+      "plan": {
+        "title": "Your plan",
+        "reviewsUnlimited": "Unlimited reviews",
+        "reviewsLimited": "{count} of {max} reviews used"
+      }
+    },
+    "connect": {
+      "title": "Connect your site",
+      "subtitle": "Three steps to get your widget running on your website.",
+      "step1Title": "1. Allow your domain",
+      "step1Description": "The widget only loads on domains you list here (enforced server-side).",
+      "domainLabel": "Domain",
+      "domainPlaceholder": "example.com",
+      "addDomain": "Add domain",
+      "domainsCount": "{count} of {max} domains used",
+      "noDomains": "No domains yet — add your website to get started.",
+      "removeDomain": "Remove {domain}",
+      "step2Title": "2. Install the script",
+      "step2Description": "Paste this line inside the <head> of every page where testimonials should appear.",
+      "apiKeyLabel": "Your API key",
+      "apiKeyHint": "This key is public by design — it only works on the domains you allowed above.",
+      "step3Title": "3. Verify the installation",
+      "liveTitle": "Your widget is live",
+      "liveDescription": "It has been served {count} times this month.",
+      "waitingTitle": "Waiting for the first visit",
+      "waitingDescription": "Once the script is installed, open your website and refresh this page — this status updates on the first impression."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Add and manage the testimonials that power your widget.",
+      "empty": "No reviews yet. Add your first one to start building trust.",
+      "columns": {
+        "customer": "Customer",
+        "review": "Review",
+        "tags": "AI tags",
+        "rating": "Rating",
+        "status": "Status",
+        "date": "Date"
+      },
+      "addModal": {
+        "trigger": "Add review",
+        "title": "Add a review",
+        "description": "The review is saved to your account and tagged by AI in the background.",
+        "customerLabel": "Customer name",
+        "roleCompanyLabel": "Role & company",
+        "roleCompanyHint": "Helps the AI detect the industry, e.g. “Clinic owner, Nova Health”.",
+        "contentLabel": "Review text",
+        "ratingLabel": "Rating",
+        "submit": "Add review",
+        "cancel": "Cancel"
+      },
+      "deleteConfirm": {
+        "trigger": "Delete review",
+        "title": "Delete this review?",
+        "description": "It will stop appearing on your widget. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      }
+    },
+    "settings": {
+      "subscriptionTitle": "Subscription",
+      "plan": "Plan",
+      "status": "Status",
+      "renews": "Current period ends",
+      "statuses": {
+        "active": "Active",
+        "trialing": "Not subscribed",
+        "past_due": "Payment overdue",
+        "canceled": "Canceled"
+      },
+      "manageHint": "To change or cancel your plan, use the link in your Paddle receipt email or contact support."
+    }
   }
 }

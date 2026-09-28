@@ -3,9 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { CheckoutLauncher } from "@/components/billing/checkout-launcher";
-import { getCurrentTenantId } from "@/lib/auth/session";
-import { getTenantIdentity } from "@/lib/db/tenants";
+import { LoadError } from "@/components/feedback/load-error";
+import { getViewer } from "@/lib/auth/viewer";
 import { getPaddlePriceId, isPaidPlan } from "@/lib/billing/plans";
+import { attempt } from "@/lib/result";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("checkout");
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Checkout gateway. Runs entirely on the server before any payment UI exists:
  *   1. unknown / missing plan      → back to the pricing section
  *   2. no session                  → register (plan is preserved in the URL)
- *   3. already-active subscription → billing page (prevents double-subscribing)
+ *   3. already-active subscription → workspace (prevents double-subscribing)
  *   4. otherwise                   → mount the Paddle overlay launcher
  */
 export default async function CheckoutPage({
@@ -29,34 +30,19 @@ export default async function CheckoutPage({
   const { locale } = await params;
   const { plan } = await searchParams;
 
-  if (!isPaidPlan(plan)) {
-    redirect({ href: "/#pricing", locale });
-    return null; // unreachable — narrows `plan` for TypeScript
-  }
+  if (!isPaidPlan(plan)) return redirect({ href: "/#pricing", locale });
 
-  const tenantId = await getCurrentTenantId();
-  if (!tenantId) {
-    redirect({ href: { pathname: "/register", query: { plan } }, locale });
-    return null;
-  }
+  // A database failure here must not crash the page: show the retry UI + toast.
+  const result = await attempt(getViewer, "checkout:viewer");
+  if (!result.ok) return <LoadError />;
 
-  const tenant = await getTenantIdentity(tenantId);
-  if (!tenant) {
-    // Valid token but the account no longer exists (deleted) — restart from sign-up.
-    redirect({ href: { pathname: "/register", query: { plan } }, locale });
-    return null;
-  }
-
-  if (tenant.subscriptionStatus === "active") {
-    redirect({ href: "/dashboard/billing", locale });
-    return null;
-  }
+  const viewer = result.data;
+  // No session (or the account was deleted) — sign up first, keep the plan.
+  if (!viewer) return redirect({ href: { pathname: "/register", query: { plan } }, locale });
+  if (viewer.isSubscribed) return redirect({ href: "/workspace", locale });
 
   const t = await getTranslations("checkout");
   const tPlans = await getTranslations("landing.pricing.plans");
-
-  const priceId = getPaddlePriceId(plan);
-  const clientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? "";
 
   return (
     <AuthShell
@@ -65,10 +51,10 @@ export default async function CheckoutPage({
       footer={t("securedBy")}
     >
       <CheckoutLauncher
-        priceId={priceId}
-        clientToken={clientToken}
-        tenantId={tenant.id}
-        customerEmail={tenant.email}
+        priceId={getPaddlePriceId(plan)}
+        clientToken={process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? ""}
+        tenantId={viewer.id}
+        customerEmail={viewer.email}
         locale={locale}
         planName={tPlans(`${plan}.name`)}
         planPrice={tPlans(`${plan}.price`)}

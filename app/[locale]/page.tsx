@@ -1,4 +1,4 @@
-import { MarketingNavbar } from "@/components/marketing/navbar";
+import { SiteNavbar } from "@/components/marketing/site-navbar";
 import { Hero } from "@/components/marketing/hero";
 import { ProblemSolution } from "@/components/marketing/problem-solution";
 import { HowItWorks } from "@/components/marketing/how-it-works";
@@ -12,7 +12,7 @@ import { MarketingFooter } from "@/components/marketing/footer";
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
-      <MarketingNavbar />
+      <SiteNavbar />
       <main>
         <Hero />
         <ProductPreview />
