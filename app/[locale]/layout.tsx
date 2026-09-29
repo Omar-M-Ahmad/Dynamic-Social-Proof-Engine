@@ -34,7 +34,7 @@ export default async function LocaleLayout({
   const isRtl = RTL_LOCALES.has(locale);
 
   return (
-    <html lang={locale} dir={isRtl ? "rtl" : "ltr"} data-scroll-behavior="smooth">
+    <html lang={locale} dir={isRtl ? "rtl" : "ltr"} className="scroll-smooth" data-scroll-behavior="smooth">
       <body className={`${isRtl ? "font-arabic" : "font-sans"} antialiased`}>
         <NextIntlClientProvider messages={messages}>
           <ToastProvider>{children}</ToastProvider>

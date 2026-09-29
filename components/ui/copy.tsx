@@ -1,9 +1,9 @@
 "use client";
 
-import { useToast } from "@/components/ui/toast";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/ui/toast";
 
 /**
  * Clipboard hook with a short "copied" confirmation. A rejected write (insecure
@@ -45,7 +45,7 @@ export function CopyCodeBlock({ code, copyLabel, copiedLabel }: { code: string; 
       <button
         type="button"
         onClick={() => copy(code)}
-          className="absolute end-3 top-3 flex rtl:end-auto rtl:start-3 items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
+        className="absolute end-3 top-3 flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
       >
         {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         {copied ? copiedLabel : copyLabel}

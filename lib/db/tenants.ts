@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "./client";
+import { db, queryWithRetry } from "./client";
 import { tenants as tenantsTable } from "./schema";
 import type { Tenant } from "../types";
 import { MAX_ALLOWED_DOMAINS } from "../domains";
@@ -88,9 +88,15 @@ export async function getTenantCredentialsByEmail(email: string): Promise<Tenant
   return row ?? null;
 }
 
-/** Fetches a full tenant by primary key. Returns null when it no longer exists. */
+/**
+ * Fetches a full tenant by primary key. Returns null when it no longer exists.
+ * Retried once on a transient connection drop — this is the query behind the
+ * navbar and every dashboard guard, so it runs on nearly every request.
+ */
 export async function getTenantById(tenantId: string): Promise<Tenant | null> {
-  const [row] = await db.select().from(tenantsTable).where(eq(tenantsTable.id, tenantId)).limit(1);
+  const [row] = await queryWithRetry(() =>
+    db.select().from(tenantsTable).where(eq(tenantsTable.id, tenantId)).limit(1)
+  );
   return row ? mapTenant(row) : null;
 }
 
